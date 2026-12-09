@@ -1,0 +1,11 @@
+{
+  "name": "Site Visit Awning",
+  "short_name": "Site Visit",
+  "description": "Borang lawatan tapak (site visit) untuk kerja awning",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#0f4c5c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
