@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<title>Site Visit Awning</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --pri:#0f4c5c; --pri2:#16697a; --acc:#e36414; --bg:#f3f5f7; --card:#fff;
+  --tx:#1d2733; --mut:#6b7785; --ln:#dde3ea; --ok:#2a9d5c; --bad:#c0392b;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px #0003}
+header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sv{font-size:12px;opacity:.85}
+.ibtn{background:#ffffff22;border:0;color:#fff;border-radius:10px;padding:8px 11px;cursor:pointer;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:12px 12px 110px}
+.view{display:none}.view.on{display:block}
+
+/* list */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.sec{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.acc{background:var(--acc)}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.sm{padding:7px 10px;font-size:14px}
+.btn.wa{background:#25d366}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input,.search select{flex:1;min-width:0}
+.vcard{background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px #0001;border-left:5px solid var(--pri2);cursor:pointer}
+.vcard .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.vcard b{font-size:16px}
+.vcard .meta{color:var(--mut);font-size:13.5px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#e8f1f3;color:var(--pri);font-weight:600;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border-radius:var(--r);padding:10px;text-align:center;box-shadow:0 1px 3px #0001}
+.stat b{display:block;font-size:20px;color:var(--pri)}
+.stat span{font-size:12px;color:var(--mut)}
+
+/* form */
+details.sec{background:var(--card);border-radius:var(--r);margin-bottom:12px;box-shadow:0 1px 3px #0001;overflow:hidden}
+details.sec>summary{list-style:none;padding:13px 15px;font-weight:700;color:var(--pri);cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fafcfd;border-bottom:1px solid var(--ln)}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"▾";transition:.2s}
+details.sec:not([open])>summary::after{transform:rotate(-90deg)}
+details.sec:not([open])>summary{border-bottom:0}
+.sbody{padding:12px 15px 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.full{grid-column:1/-1}
+.f>label,.f>.lbl{font-size:13.5px;font-weight:600;color:#3a4654}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{
+  width:100%;border:1.5px solid var(--ln);border-radius:9px;padding:10px 11px;background:#fff;font-size:16px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px #16697a22}
+.sfx{position:relative}
+.sfx input{padding-right:52px}
+.sfx em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:13px;pointer-events:none}
+.pfx input{padding-left:40px}
+.pfx em{left:10px;right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 12px;border-radius:20px;border:1.5px solid var(--ln);background:#fff;font-size:14px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--pri2);border-color:var(--pri2);color:#fff}
+.chip input:focus-visible+span{box-shadow:0 0 0 3px #16697a44}
+.gps{display:flex;gap:6px}
+.gps input{flex:1}
+.gps a{align-self:center;font-size:13px}
+
+.acard{border:1.5px solid var(--ln);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.acard .ah{background:#e8f1f3;padding:9px 12px;display:flex;align-items:center;gap:8px}
+.acard .ah b{flex:1;color:var(--pri)}
+.acard .ab{padding:12px}
+.subh{grid-column:1/-1;font-weight:700;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-top:6px;border-bottom:1px dashed var(--ln);padding-bottom:3px}
+.areaout{grid-column:1/-1;background:#fff7ef;border:1.5px solid #f6c89f;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px}
+.areaout b{color:var(--acc)}
+.summary{background:var(--pri);color:#fff;border-radius:var(--r);padding:14px 16px}
+.summary table{width:100%;border-collapse:collapse;font-size:15px}
+.summary td{padding:4px 0}
+.summary td:last-child{text-align:right;font-weight:600}
+.summary tr.tot td{border-top:1px solid #ffffff55;padding-top:9px;font-size:19px;font-weight:800}
+.hint{font-size:12.5px;color:var(--mut)}
+
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ph{background:#fff;border:1px solid var(--ln);border-radius:10px;overflow:hidden;position:relative}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.ph input{border:0;border-top:1px solid var(--ln);border-radius:0;font-size:14px;min-height:38px;padding:7px 8px}
+.ph button{position:absolute;top:6px;right:6px;border:0;background:#000a;color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer}
+
+.padwrap{border:1.5px solid var(--ln);border-radius:10px;overflow:hidden;background:#fff}
+.padwrap.grid-bg{background-color:#fff;background-image:linear-gradient(#e6ecf1 1px,transparent 1px),linear-gradient(90deg,#e6ecf1 1px,transparent 1px);background-size:5% 7.1428%}
+canvas.pad{display:block;width:100%;touch-action:none;cursor:crosshair}
+.padbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.padbar .tool{border:1.5px solid var(--ln);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.padbar .tool.on{border-color:var(--pri2);background:#e8f1f3;font-weight:700}
+.swatch{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ln);cursor:pointer}
+.swatch.on{box-shadow:0 0 0 2.5px var(--tx)}
+
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:none;gap:7px;justify-content:center;box-shadow:0 -2px 10px #0001}
+.bottombar.on{display:flex}
+.bottombar .btn{flex:1;max-width:200px;padding:11px 6px;font-size:14.5px}
+.saved{position:fixed;top:62px;right:12px;background:var(--ok);color:#fff;font-size:13px;padding:5px 11px;border-radius:20px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
+.saved.on{opacity:.95}
+
+dialog{border:0;border-radius:14px;padding:0;max-width:94vw;width:440px;box-shadow:0 10px 40px #0005}
+dialog::backdrop{background:#0008}
+dialog .dh{background:var(--pri);color:#fff;padding:12px 16px;font-weight:700}
+dialog .db{padding:14px 16px;display:grid;gap:10px}
+dialog .df{padding:0 16px 14px;display:flex;gap:8px;justify-content:flex-end}
+#imgView{width:auto;max-width:96vw;background:#000}
+#imgView img{max-width:96vw;max-height:88vh;display:block}
+
+#printArea{display:none}
+@media (max-width:560px){ .grid{grid-template-columns:1fr} .f.half-m{grid-column:auto} .grid .f.pair{grid-column:auto} }
+@media (max-width:560px){ .grid.g2m{grid-template-columns:1fr 1fr} }
+
+/* ---------- PRINT ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;font-size:11.5px;color:#000}
+}
+#printArea h1{font-size:18px;margin:0}
+#printArea .phead{display:flex;justify-content:space-between;border-bottom:3px solid #0f4c5c;padding-bottom:6px;margin-bottom:10px}
+#printArea .co{font-size:11px;color:#333}
+#printArea h2{font-size:12.5px;background:#0f4c5c;color:#fff;padding:4px 8px;margin:12px 0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea table{width:100%;border-collapse:collapse;margin-bottom:4px}
+#printArea td,#printArea th{border:1px solid #bbb;padding:3px 6px;vertical-align:top;text-align:left}
+#printArea td.k{width:34%;background:#f2f5f7;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#printArea .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#printArea .pgrid figure{margin:0;break-inside:avoid}
+#printArea .pgrid img{width:100%;max-height:220px;object-fit:cover;border:1px solid #ccc}
+#printArea figcaption{font-size:10.5px;text-align:center}
+#printArea .sketch{width:100%;border:1px solid #bbb;break-inside:avoid}
+#printArea .sign{display:flex;gap:30px;margin-top:14px;break-inside:avoid}
+#printArea .sign div{flex:1;text-align:center}
+#printArea .sign img{height:70px;display:block;margin:0 auto}
+#printArea .sign .ln{border-top:1px solid #000;padding-top:3px;margin-top:4px}
+#printArea .totrow td{font-weight:800;font-size:13px}
+#printArea .noteP{font-size:10px;color:#555;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="ibtn" id="btnHome" title="Senarai">☰</button>
+  <div style="flex:1;min-width:0">
+    <h1 id="hTitle">Site Visit Awning</h1>
+    <div class="sv" id="hSub">Borang lawatan tapak</div>
+  </div>
+  <button class="ibtn" id="btnSettings" title="Tetapan">⚙︎</button>
+</header>
+<div class="saved" id="saved">✓ Disimpan</div>
+
+<main>
+  <!-- LIST VIEW -->
+  <section class="view on" id="vList">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <button class="btn acc" id="btnNew" style="flex:1">＋ Site Visit Baru</button>
+    </div>
+    <div class="search">
+      <input type="text" id="q" placeholder="🔍 Cari nama, telefon, alamat…">
+      <select id="fStatus" style="max-width:42%"></select>
+    </div>
+    <div id="list"></div>
+    <div class="toolbar" style="margin-top:18px">
+      <button class="btn sec sm" id="btnExport">⬇ Backup (JSON)</button>
+      <button class="btn sec sm" id="btnImport">⬆ Restore</button>
+      <button class="btn sec sm" id="btnCsv">📊 Export Excel (CSV)</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Semua data disimpan dalam peranti ini sahaja (boleh guna tanpa internet). Buat backup selalu.</p>
+  </section>
+
+  <!-- FORM VIEW -->
+  <section class="view" id="vForm">
+    <form id="form" onsubmit="return false" autocomplete="off">
+      <div id="secTop"></div>
+
+      <details class="sec" open id="secAwning">
+        <summary>3. Butiran Awning (Spesifikasi &amp; Ukuran)</summary>
+        <div class="sbody">
+          <div id="awnings"></div>
+          <button type="button" class="btn sec" id="btnAddAwning" style="width:100%">＋ Tambah Awning / Bahagian Lain</button>
+        </div>
+      </details>
+
+      <div id="secBottom"></div>
+
+      <details class="sec" open>
+        <summary>7. Ringkasan Anggaran Harga</summary>
+        <div class="sbody"><div class="summary" id="summary"></div>
+          <p class="hint">Keluasan dikira = Panjang × Unjuran (kaki persegi). Harga ini anggaran awal sahaja, tertakluk kepada sebut harga rasmi.</p></div>
+      </details>
+
+      <details class="sec" open>
+        <summary>8. Gambar Tapak</summary>
+        <div class="sbody">
+          <div class="toolbar">
+            <button type="button" class="btn" id="btnCam">📷 Ambil Gambar</button>
+            <button type="button" class="btn sec" id="btnGal">🖼 Dari Galeri</button>
+            <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+            <input type="file" id="fGal" accept="image/*" multiple hidden>
+          </div>
+          <datalist id="capList">
+            <option>Pandangan depan rumah</option><option>Kawasan awning</option><option>Dinding sokongan</option>
+            <option>Kedudukan tiang</option><option>Halangan / wayar</option><option>Ukuran</option>
+            <option>Longkang / paip air</option><option>Contoh rekaan pelanggan</option><option>Awning lama</option>
+          </datalist>
+          <div class="photos" id="photos"></div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>9. Lakaran Pelan / Ukuran</summary>
+        <div class="sbody">
+          <div class="padbar" id="sketchBar"></div>
+          <div class="padwrap grid-bg"><canvas class="pad" id="sketch" width="1000" height="700"></canvas></div>
+          <p class="hint">Lukis pelan atas (plan view), kedudukan tiang &amp; ukuran. Guna “T Teks” untuk tulis ukuran.</p>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>10. Pengesahan Pelanggan</summary>
+        <div class="sbody">
+          <div class="grid">
+            <div class="f"><label>Nama penandatangan</label><input type="text" id="signName"></div>
+            <div class="f"><label>Tarikh</label><input type="date" id="signDate"></div>
+          </div>
+          <p class="hint">Saya mengesahkan butiran ukuran &amp; spesifikasi di atas adalah seperti yang dibincangkan.</p>
+          <div class="padbar" id="signBar"></div>
+          <div class="padwrap"><canvas class="pad" id="sign" width="800" height="260"></canvas></div>
+        </div>
+      </details>
+
+      <div class="toolbar" style="justify-content:space-between">
+        <button type="button" class="btn sec sm" id="btnDup">⧉ Salin sebagai lawatan baru</button>
+        <button type="button" class="btn bad sm" id="btnDel">🗑 Padam rekod ini</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<nav class="bottombar" id="bottom">
+  <button class="btn sec" id="bbList">☰ Senarai</button>
+  <button class="btn" id="bbPrint">🖨 PDF / Cetak</button>
+  <button class="btn wa" id="bbWa">💬 WhatsApp</button>
+</nav>
+
+<dialog id="dlgSettings">
+  <div class="dh">Tetapan Syarikat</div>
+  <div class="db">
+    <div class="f"><label>Nama syarikat</label><input type="text" id="setCo" placeholder="cth: ABC Awning Enterprise"></div>
+    <div class="f"><label>No. pendaftaran (SSM)</label><input type="text" id="setSsm"></div>
+    <div class="f"><label>Alamat / telefon syarikat</label><textarea id="setAddr" rows="2"></textarea></div>
+    <div class="f"><label>Nama staf default</label><input type="text" id="setStaf"></div>
+    <div class="f"><label>No. WhatsApp penerima laporan (pilihan)</label><input type="tel" id="setWa" placeholder="cth: 60123456789"><span class="hint">Kosongkan untuk pilih penerima sendiri.</span></div>
+    <div class="f"><label>Harga default seunit kps (RM)</label><input type="number" id="setRate" inputmode="decimal" step="0.01"></div>
+  </div>
+  <div class="df"><button class="btn sec" value="cancel" id="setCancel">Batal</button><button class="btn" id="setSave">Simpan</button></div>
+</dialog>
+
+<dialog id="imgView"><img alt=""></dialog>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ================= SCHEMA ================= */
+const F=(k,l,t,o,ph,cls)=>({k,l,t,o,ph,cls});
+const STATUS=['Baru – site visit','Sebut harga dihantar','Follow-up','Deposit diterima','Dalam pembinaan','Siap','Tidak jadi'];
+
+const TOP=[
+ {t:'1. Maklumat Pelanggan',f:[
+  F('tarikh','Tarikh lawatan','date'),
+  F('masa','Masa','time'),
+  F('staf','Nama staf / surveyor','text'),
+  F('sumber','Sumber pelanggan','select',['','Facebook','TikTok','Instagram','Google','WhatsApp','Rujukan kawan','Pelanggan lama','Papan iklan','Lain-lain']),
+  F('nama','Nama pelanggan','text',null,'Nama penuh','full'),
+  F('telefon','No. telefon','tel',null,'01x-xxxxxxx'),
+  F('email','Emel','email'),
+  F('alamat','Alamat tapak','textarea',null,'No. rumah, jalan, taman, poskod, bandar','full'),
+  F('lokasi','Lokasi GPS','gps',null,'Tekan 📍 semasa di tapak','full'),
+ ]},
+ {t:'2. Maklumat Rumah & Keadaan Tapak',f:[
+  F('jenis_rumah','Jenis bangunan','radio',['Teres','Teres corner','Semi-D','Banglo','Townhouse','Kedai / komersial','Kilang / gudang','Lain-lain'],null,'full'),
+  F('tingkat','Bilangan tingkat','radio',['1','2','3','4+']),
+  F('pemilikan','Status penghuni','radio',['Pemilik','Penyewa']),
+  F('kebenaran','Perlu kebenaran PBT / JMB / pemaju?','radio',['Ya','Tidak','Tak pasti'],null,'full'),
+  F('dinding','Struktur sokongan','checks',['Dinding bata','Dinding konkrit','Rasuk (beam)','Slab / cap porch','Tiang sedia ada','Tiada – perlu tiang baru'],null,'full'),
+  F('lantai','Lantai di tapak tiang','checks',['Simen','Jubin','Tanah','Rumput','Interlocking','Tar'],null,'full'),
+  F('halangan','Halangan / perkara perlu diambil kira','checks',['Wayar TNB / Telekom','Paip air','Downpipe sedia ada','Longkang','Pokok','Lampu dinding','Tingkap / grill','Pagar','Kompresor aircond','Meter air / elektrik','Bumbung jiran','CCTV / antena'],null,'full'),
+  F('akses','Akses kenderaan / lori','radio',['Mudah','Sempit','Angkat manual']),
+  F('elektrik','Bekalan elektrik untuk kerja','radio',['Ada','Tiada (bawa genset)']),
+  F('catatan_tapak','Catatan keadaan tapak','textarea',null,'cth: dinding retak, aras lantai tak rata, perlu buang awning lama…','full'),
+ ]}
+];
+
+const BOTTOM=[
+ {t:'4. Kerja & Item Tambahan',f:[
+  F('tambahan','Item tambahan','checks',['Lampu downlight','Lampu LED strip','Kipas siling','Suis & pendawaian','Bidai / roller blind','Panel tepi (side panel)','Grill / pagar','Buang awning lama','Tapak tiang / kerja simen','Cat semula dinding','Scaffolding / tangga tinggi','Angkut buang sisa'],null,'full'),
+  F('bil_lampu','Bilangan lampu','number'),
+  F('bil_kipas','Bilangan kipas','number'),
+  F('kos_tambahan','Kos item tambahan','money'),
+  F('nota_tambahan','Butiran item tambahan','textarea',null,'','full'),
+ ]},
+ {t:'5. Harga & Terma',f:[
+  F('pengangkutan','Pengangkutan / kos lain','money'),
+  F('diskaun','Diskaun','money'),
+  F('deposit_pct','Deposit (%)','number'),
+  F('bajet','Bajet pelanggan','money'),
+  F('tempoh','Anggaran tempoh kerja','text',null,'cth: 3 hari'),
+  F('waranti','Waranti','text',null,'cth: 1 tahun bocor'),
+ ]},
+ {t:'6. Status & Susulan',f:[
+  F('status','Status','select',STATUS),
+  F('keputusan','Peluang jadi','radio',['Tinggi','Sederhana','Rendah']),
+  F('tarikh_followup','Tarikh follow-up','date'),
+  F('tarikh_mula','Tarikh pemasangan dicadang','date'),
+  F('nota_akhir','Nota / permintaan khas pelanggan','textarea',null,'','full'),
+ ]}
+];
+
+const AWN=[
+ {h:'Lokasi & Rekaan'},
+ F('lokasi','Lokasi awning','select',['Porch depan','Belakang / dapur','Tepi rumah','Laluan / walkway','Pintu masuk','Balkoni','Tingkap','Ampaian','Kaki lima kedai','Lain-lain']),
+ F('jenis','Jenis rekaan','select',['C-Roof (melengkung)','Flat / cerun rata','Gable (pelana)','Curve / dome','Lean-to','Retractable / lipat','Skylight','Pergola','Membrane / kain','Lain-lain']),
+ {h:'Bumbung'},
+ F('bumbung','Bahan bumbung','select',['Polycarbonate solid','Polycarbonate twinwall','Kaca laminated','Kaca tempered','ACP (aluminium composite)','Metal deck','Metal deck + PU foam','Spandek','Zink','Genting','Lain-lain']),
+ F('tebal','Ketebalan','text',null,'cth: 6mm / 10.38mm / 0.47mm'),
+ F('warna_bumbung','Warna / tint bumbung','text',null,'cth: Clear, Bronze, Grey'),
+ F('cerun','Arah air / cerun','select',['','Ke depan','Ke belakang (dinding)','Ke kiri','Ke kanan']),
+ {h:'Rangka & Tiang'},
+ F('rangka','Bahan rangka','select',['Besi hollow GI','Besi hollow mild steel','Aluminium','Stainless steel','H-beam / I-beam','Lain-lain']),
+ F('saiz_rangka','Saiz rangka utama','text',null,'cth: 2"x4" 1.6mm'),
+ F('kemasan','Kemasan','select',['Cat spray','Powder coat','Galvanized','Tiada']),
+ F('warna_rangka','Warna rangka','text',null,'cth: Hitam matte'),
+ F('tiang','Bilangan tiang','number'),
+ F('saiz_tiang','Saiz tiang','text',null,'cth: 4"x4"'),
+ F('pemasangan','Cara pemasangan','checks',['Bracket ke dinding','Atas rasuk / beam','Tiang berdiri','Chemical anchor','Dynabolt','Kimpal ke struktur sedia ada'],null,'full'),
+ {h:'Siling'},
+ F('siling','Jenis siling','select',['Tiada siling','Aluminium strip / panel','PVC panel','Woodgrain','ACP','Gypsum','Lain-lain']),
+ F('warna_siling','Warna siling','text'),
+ {h:'Ukuran'},
+ F('unit','Unit ukuran','radio',['kaki','meter','mm'],null,'full'),
+ F('panjang','Panjang / lebar depan (L)','dim'),
+ F('unjuran','Unjuran keluar dari dinding (W)','dim'),
+ F('tinggi_dinding','Tinggi di dinding','dim'),
+ F('tinggi_depan','Tinggi di depan / tiang','dim'),
+ F('lengkung','Tinggi lengkung (C-roof)','dim'),
+ F('jarak_tiang','Jarak antara tiang','dim'),
+ {area:1},
+ {h:'Air Hujan'},
+ F('air_hujan','Sistem air hujan','checks',['Gutter / talang','Downpipe','Flashing ke dinding','Sealant silicone','Tiada'],null,'full'),
+ {h:'Harga'},
+ F('harga_kps','Harga seunit kps','money'),
+ F('harga_tetap','ATAU harga lump-sum item ini','money'),
+ F('nota','Nota item ini','textarea',null,'','full'),
+];
+
+/* ================= HELPERS ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const RM=n=>'RM '+num(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fx=(n,d=2)=>num(n).toLocaleString('en-MY',{maximumFractionDigits:d});
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const nowTime=()=>{const d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-');return d&&m?`${d}/${m}/${y}`:s};
+const TOFT={kaki:1,meter:3.28084,mm:0.00328084};
+let uidN=0;const uid=()=>'u'+(++uidN);
+
+/* ================= STORAGE (IndexedDB w/ localStorage fallback) ================= */
+const DB={
+  db:null, mem:null,
+  async open(){
+    try{
+      this.db=await new Promise((res,rej)=>{const r=indexedDB.open('sitevisit-awning',1);
+        r.onupgradeneeded=()=>r.result.createObjectStore('visits',{keyPath:'id'});
+        r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+    }catch(e){ this.db=null; try{this.mem=JSON.parse(localStorage.getItem('sv_visits')||'{}')}catch(_){this.mem={}} }
+  },
+  tx(mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction('visits',mode);const s=t.objectStore('visits');const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  async all(){ if(this.db) return this.tx('readonly',s=>s.getAll()); return Object.values(this.mem) },
+  async get(id){ if(this.db) return this.tx('readonly',s=>s.get(id)); return this.mem[id] },
+  async put(v){ if(this.db) return this.tx('readwrite',s=>s.put(v)); this.mem[v.id]=v; this.flush() },
+  async del(id){ if(this.db) return this.tx('readwrite',s=>s.delete(id)); delete this.mem[id]; this.flush() },
+  flush(){ try{localStorage.setItem('sv_visits',JSON.stringify(this.mem))}catch(e){alert('Storan penuh. Sila buat backup dan padam rekod lama.')} }
+};
+const SET_KEY='sv_settings';
+let settings={};
+try{settings=JSON.parse(localStorage.getItem(SET_KEY)||'{}')}catch(e){}
+
+/* ================= FIELD RENDER ================= */
+function fieldHTML(f,attr){
+  const a=`${attr}="${f.k}"`, ph=f.ph?` placeholder="${esc(f.ph)}"`:'';
+  const cls='f'+(f.cls?' '+f.cls:'')+(['textarea','checks','gps'].includes(f.t)?' full':'');
+  let inp='';
+  switch(f.t){
+    case 'textarea': inp=`<textarea ${a}${ph} rows="3"></textarea>`;break;
+    case 'select': inp=`<select ${a}>${(f.o[0]===''||f.k==='status'?f.o:['',...f.o]).map(o=>`<option value="${esc(o)}">${o?esc(o):'— pilih —'}</option>`).join('')}</select>`;break;
+    case 'radio': case 'checks':{const n=uid();
+      inp=`<div class="chips">${f.o.map(o=>`<label class="chip"><input type="${f.t==='radio'?'radio':'checkbox'}" name="${n}" value="${esc(o)}" ${a}><span>${esc(o)}</span></label>`).join('')}</div>`;
+      return `<div class="${cls}"><span class="lbl">${esc(f.l)}</span>${inp}</div>`;}
+    case 'money': inp=`<div class="sfx pfx"><input type="number" inputmode="decimal" step="0.01" min="0" ${a}${ph}><em>RM</em></div>`;break;
+    case 'dim': inp=`<div class="sfx"><input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}><em class="ulbl">kaki</em></div>`;break;
+    case 'number': inp=`<input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}>`;break;
+    case 'gps': inp=`<div class="gps"><input type="text" ${a}${ph}><button type="button" class="btn sm" data-gps>📍</button></div><a target="_blank" rel="noopener" class="maplink" hidden>Buka di Google Maps ↗</a>`;break;
+    default: inp=`<input type="${f.t}" ${a}${ph}>`;
+  }
+  return `<div class="${cls}"><label>${esc(f.l)}</label>${inp}</div>`;
+}
+function sectionsHTML(secs,offset){
+  return secs.map((s,i)=>`<details class="sec" open><summary>${esc(s.t)}</summary><div class="sbody"><div class="grid">${s.f.map(f=>fieldHTML(f,'data-k')).join('')}</div></div></details>`).join('');
+}
+function collect(root,attr){
+  const o={};
+  $$(`[${attr}]`,root).forEach(el=>{
+    const k=el.getAttribute(attr);
+    if(el.type==='radio'){ if(!(k in o))o[k]=''; if(el.checked)o[k]=el.value; }
+    else if(el.type==='checkbox'){ o[k]=o[k]||[]; if(el.checked)o[k].push(el.value); }
+    else o[k]=el.value;
+  });
+  return o;
+}
+function fill(root,attr,o){
+  $$(`[${attr}]`,root).forEach(el=>{
+    const k=el.getAttribute(attr),v=o[k];
+    if(el.type==='radio') el.checked=(v===el.value);
+    else if(el.type==='checkbox') el.checked=Array.isArray(v)&&v.includes(el.value);
+    else el.value=v??'';
+  });
+}
+
+/* ================= DRAWING PAD ================= */
+class Pad{
+  constructor(canvas,bar,{size=3,colors=['#111','#c0392b','#1f5fbf'],text=true,onchange}={}){
+    this.c=canvas;this.x=canvas.getContext('2d');this.size=size;this.color=colors[0];this.mode='pen';this.hist=[];this.blank=true;this.onchange=onchange;
+    const tools=[['pen','✏︎ Pen'],['erase','⌫ Padam']].concat(text?[['text','T Teks']]:[]);
+    bar.innerHTML=tools.map(([m,l])=>`<button type="button" class="tool${m==='pen'?' on':''}" data-m="${m}">${l}</button>`).join('')+
+      colors.map((c,i)=>`<span class="swatch${i?'':' on'}" data-c="${c}" style="background:${c}"></span>`).join('')+
+      `<button type="button" class="tool" data-a="undo">↶ Undo</button><button type="button" class="tool" data-a="clear">✕ Kosongkan</button>`;
+    bar.addEventListener('click',e=>{const t=e.target;
+      if(t.dataset.m){this.mode=t.dataset.m;$$('[data-m]',bar).forEach(b=>b.classList.toggle('on',b===t));}
+      if(t.dataset.c){this.color=t.dataset.c;$$('.swatch',bar).forEach(b=>b.classList.toggle('on',b===t));if(this.mode==='erase'){this.mode='pen';$$('[data-m]',bar).forEach(b=>b.classList.toggle('on',b.dataset.m==='pen'));}}
+      if(t.dataset.a==='undo')this.undo();
+      if(t.dataset.a==='clear'&&!this.blank&&confirm('Kosongkan lukisan?')){this.snap();this.wipe();this.blank=true;this.changed();}
+    });
+    canvas.addEventListener('pointerdown',e=>{
+      e.preventDefault();const p=this.pos(e);
+      if(this.mode==='text'){const t=prompt('Tulis teks / ukuran:');if(t){this.snap();const x=this.x;x.globalCompositeOperation='source-over';x.fillStyle=this.color;x.font='bold 30px system-ui,sans-serif';x.fillText(t,p.x,p.y);this.blank=false;this.changed();}return;}
+      this.snap();this.down=true;this.last=p;canvas.setPointerCapture(e.pointerId);this.dot(p);
+    });
+    canvas.addEventListener('pointermove',e=>{if(!this.down)return;e.preventDefault();
+      const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+      for(const ev of evs){const p=this.pos(ev);this.line(this.last,p);this.last=p;}
+    });
+    const up=()=>{if(this.down){this.down=false;this.blank=false;this.changed();}};
+    canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  }
+  style(){const x=this.x;x.globalCompositeOperation=this.mode==='erase'?'destination-out':'source-over';x.strokeStyle=x.fillStyle=this.color;x.lineWidth=this.mode==='erase'?this.size*8:this.size;x.lineCap=x.lineJoin='round';}
+  dot(p){this.style();this.x.beginPath();this.x.arc(p.x,p.y,this.x.lineWidth/2,0,Math.PI*2);this.x.fill();}
+  line(a,b){this.style();const x=this.x;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+  pos(e){const r=this.c.getBoundingClientRect();return{x:(e.clientX-r.left)*this.c.width/r.width,y:(e.clientY-r.top)*this.c.height/r.height}}
+  snap(){this.hist.push(this.x.getImageData(0,0,this.c.width,this.c.height));if(this.hist.length>20)this.hist.shift();}
+  undo(){if(!this.hist.length)return;this.x.globalCompositeOperation='source-over';this.x.putImageData(this.hist.pop(),0,0);this.changed();}
+  wipe(){this.x.globalCompositeOperation='source-over';this.x.clearRect(0,0,this.c.width,this.c.height);}
+  load(url){this.hist=[];this.wipe();this.blank=!url;if(url){const im=new Image();im.onload=()=>{this.x.globalCompositeOperation='source-over';this.x.drawImage(im,0,0,this.c.width,this.c.height)};im.src=url;}}
+  data(){return this.blank?'':this.c.toDataURL('image/png')}
+  changed(){this.onchange&&this.onchange()}
+}
+function composite(url,w,h,grid){return new Promise(res=>{
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+  if(grid){x.strokeStyle='#e3e9ee';x.lineWidth=1;for(let i=0;i<=20;i++){const X=i*w/20;x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke();}for(let i=0;i<=14;i++){const Y=i*h/14;x.beginPath();x.moveTo(0,Y);x.lineTo(w,Y);x.stroke();}}
+  const im=new Image();im.onload=()=>{x.drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.9))};im.onerror=()=>res('');im.src=url;
+})}
+
+/* ================= APP STATE ================= */
+let cur=null, sketchPad, signPad, saveT=null;
+
+function genId(){const d=new Date();return 'SV'+String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();}
+function newRecord(){
+  return {id:genId(),created:Date.now(),updated:Date.now(),
+    data:{tarikh:today(),masa:nowTime(),staf:settings.staf||'',status:STATUS[0],deposit_pct:'50'},
+    awnings:[newAwning()],photos:[],sketch:'',sign:'',signName:'',signDate:''};
+}
+function newAwning(){return {unit:'kaki',harga_kps:settings.rate||''}}
+
+function calc(r){
+  let sqft=0,sub=0;
+  const items=(r.awnings||[]).map(a=>{
+    const k=TOFT[a.unit||'kaki']||1, L=num(a.panjang)*k, W=num(a.unjuran)*k, s=L*W;
+    const price=num(a.harga_tetap)>0?num(a.harga_tetap):s*num(a.harga_kps);
+    sqft+=s;sub+=price;return{sqft:s,m2:s/10.7639,price,L,W};
+  });
+  const d=r.data||{};
+  const total=sub+num(d.kos_tambahan)+num(d.pengangkutan)-num(d.diskaun);
+  const dep=total*num(d.deposit_pct)/100;
+  return{items,sqft,sub,total,dep};
+}
+
+/* ================= FORM UI ================= */
+function awningCardHTML(i){
+  return `<div class="acard" data-i="${i}"><div class="ah"><b>Awning #${i+1}</b>
+    <button type="button" class="btn sec sm" data-dup>⧉ Salin</button>
+    <button type="button" class="btn bad sm" data-rm>✕</button></div>
+    <div class="ab"><div class="grid">${AWN.map(f=>f.h?`<div class="subh">${esc(f.h)}</div>`:f.area?`<div class="areaout"></div>`:fieldHTML(f,'data-a')).join('')}</div></div></div>`;
+}
+function renderAwnings(){
+  const box=$('#awnings');box.innerHTML=cur.awnings.map((_,i)=>awningCardHTML(i)).join('');
+  $$('.acard',box).forEach((c,i)=>fill(c,'data-a',cur.awnings[i]));
+  recalc();
+}
+function renderPhotos(){
+  $('#photos').innerHTML=cur.photos.map((p,i)=>`<div class="ph" data-i="${i}"><img src="${p.data}" alt=""><button type="button" data-rmph title="Padam">✕</button><input type="text" list="capList" placeholder="Keterangan gambar" value="${esc(p.cap)}"></div>`).join('');
+}
+function recalc(){
+  if(!cur)return;
+  cur.awnings=$$('#awnings .acard').map(c=>collect(c,'data-a'));
+  cur.data=collect($('#form'),'data-k');
+  const r=calc(cur);
+  $$('#awnings .acard').forEach((c,i)=>{
+    const a=cur.awnings[i],it=r.items[i],u=a.unit||'kaki';
+    $$('.ulbl',c).forEach(e=>e.textContent=u);
+    c.querySelector('.ah b').textContent=`Awning #${i+1}${a.lokasi?' — '+a.lokasi:''}`;
+    c.querySelector('.areaout').innerHTML=`<span>Keluasan: <b>${fx(it.sqft)} kps</b></span><span>(${fx(it.m2)} m²)</span><span>Saiz: ${fx(it.L)}' × ${fx(it.W)}'</span><span>Harga item: <b>${RM(it.price)}</b></span>`;
+  });
+  const d=cur.data;
+  $('#summary').innerHTML=`<table>
+    ${r.items.map((it,i)=>`<tr><td>Awning #${i+1} ${esc(cur.awnings[i].lokasi||'')} (${fx(it.sqft)} kps)</td><td>${RM(it.price)}</td></tr>`).join('')}
+    <tr><td>Jumlah keluasan</td><td>${fx(r.sqft)} kps</td></tr>
+    ${num(d.kos_tambahan)?`<tr><td>Item tambahan</td><td>${RM(d.kos_tambahan)}</td></tr>`:''}
+    ${num(d.pengangkutan)?`<tr><td>Pengangkutan / lain-lain</td><td>${RM(d.pengangkutan)}</td></tr>`:''}
+    ${num(d.diskaun)?`<tr><td>Diskaun</td><td>− ${RM(d.diskaun)}</td></tr>`:''}
+    <tr class="tot"><td>JUMLAH ANGGARAN</td><td>${RM(r.total)}</td></tr>
+    <tr><td>Deposit ${fx(d.deposit_pct,1)}%</td><td>${RM(r.dep)}</td></tr>
+    <tr><td>Baki</td><td>${RM(r.total-r.dep)}</td></tr>
+    ${num(d.bajet)?`<tr><td>Bajet pelanggan</td><td>${RM(d.bajet)}</td></tr>`:''}
+  </table>`;
+  const ml=$('.maplink');const g=(d.lokasi||'').trim();
+  if(ml){ml.hidden=!g;ml.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g);}
+  $('#hTitle').textContent=d.nama||'Site Visit Baru';
+  $('#hSub').textContent=cur.id+(d.tarikh?' · '+fmtDate(d.tarikh):'');
+}
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
+async function saveNow(){
+  clearTimeout(saveT);if(!cur)return;
+  recalc();
+  cur.sketch=sketchPad.data();cur.sign=signPad.data();
+  cur.signName=$('#signName').value;cur.signDate=$('#signDate').value;
+  cur.updated=Date.now();
+  await DB.put(cur);
+  const s=$('#saved');s.classList.add('on');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('on'),1100);
+}
+
+async function openRecord(r){
+  cur=r;
+  fill($('#form'),'data-k',r.data);
+  renderAwnings();renderPhotos();
+  sketchPad.load(r.sketch);signPad.load(r.sign);
+  $('#signName').value=r.signName||'';$('#signDate').value=r.signDate||'';
+  recalc();show('form');window.scrollTo(0,0);
+}
+function show(v){
+  $('#vList').classList.toggle('on',v==='list');$('#vForm').classList.toggle('on',v==='form');
+  $('#bottom').classList.toggle('on',v==='form');
+  if(v==='list'){cur=null;$('#hTitle').textContent='Site Visit Awning';$('#hSub').textContent=settings.co||'Borang lawatan tapak';renderList();}
+}
+
+/* ================= LIST ================= */
+async function renderList(){
+  const all=(await DB.all()).sort((a,b)=>b.updated-a.updated);
+  const q=$('#q').value.trim().toLowerCase(),st=$('#fStatus').value;
+  const mon=today().slice(0,7);
+  const thisMonth=all.filter(r=>(r.data.tarikh||'').startsWith(mon)).length;
+  const won=all.filter(r=>['Deposit diterima','Dalam pembinaan','Siap'].includes(r.data.status)).length;
+  $('#stats').innerHTML=`<div class="stat"><b>${all.length}</b><span>Jumlah lawatan</span></div><div class="stat"><b>${thisMonth}</b><span>Bulan ini</span></div><div class="stat"><b>${won}</b><span>Jadi / deposit</span></div>`;
+  const rows=all.filter(r=>{
+    if(st&&r.data.status!==st)return false;
+    if(!q)return true;
+    return [r.id,r.data.nama,r.data.telefon,r.data.alamat,r.data.staf].join(' ').toLowerCase().includes(q);
+  });
+  $('#list').innerHTML=rows.length?rows.map(r=>{const c=calc(r);const d=r.data;
+    return `<div class="vcard" data-id="${esc(r.id)}"><div class="r1"><b>${esc(d.nama||'(Tiada nama)')}</b><span class="badge">${esc(d.status||'')}</span></div>
+    <div class="meta">${esc(fmtDate(d.tarikh))} · ${esc(d.telefon||'-')} · ${esc(r.id)}</div>
+    <div class="meta">${esc((d.alamat||'').split('\n')[0])}</div>
+    <div class="meta">${r.awnings.map(a=>esc([a.lokasi,a.jenis].filter(Boolean).join(' – '))).filter(Boolean).join(' | ')||''} ${c.sqft?`· <b>${fx(c.sqft)} kps</b>`:''} ${c.total?`· <b style="color:var(--acc)">${RM(c.total)}</b>`:''}</div></div>`}).join('')
+    :`<div class="empty">${all.length?'Tiada padanan.':'Belum ada rekod.<br>Tekan <b>＋ Site Visit Baru</b> untuk mula.'}</div>`;
+}
+
+/* ================= PRINT / PDF ================= */
+function valStr(v){return Array.isArray(v)?v.join(', '):String(v??'')}
+function rowsHTML(fields,o){
+  return fields.filter(f=>f.k).map(f=>{let v=valStr(o[f.k]).trim();if(!v)return'';
+    if(f.t==='date')v=fmtDate(v);if(f.t==='money')v=RM(v);
+    let h=esc(v).replace(/\n/g,'<br>');
+    if(f.t==='gps')h+=` (<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">peta</a>)`;
+    return `<tr><td class="k">${esc(f.l)}</td><td>${h}</td></tr>`}).join('');
+}
+async function buildPrint(){
+  await saveNow();
+  const r=cur,d=r.data,c=calc(r);
+  const sk=r.sketch?await composite(r.sketch,1000,700,true):'';
+  const P=$('#printArea');
+  const tbl=(rows)=>rows?`<table>${rows}</table>`:'<p>-</p>';
+  P.innerHTML=`
+  <div class="phead"><div><h1>LAPORAN SITE VISIT AWNING</h1><div class="co"><b>${esc(settings.co||'')}</b>${settings.ssm?' ('+esc(settings.ssm)+')':''}<br>${esc(settings.addr||'').replace(/\n/g,'<br>')}</div></div>
+  <div style="text-align:right"><b>${esc(r.id)}</b><br>Tarikh: ${esc(fmtDate(d.tarikh))} ${esc(d.masa||'')}<br>Staf: ${esc(d.staf||'-')}<br>Status: ${esc(d.status||'')}</div></div>
+  <h2>${esc(TOP[0].t)}</h2>${tbl(rowsHTML(TOP[0].f.filter(f=>!['tarikh','masa','staf'].includes(f.k)),d))}
+  <h2>${esc(TOP[1].t)}</h2>${tbl(rowsHTML(TOP[1].f,d))}
+  ${r.awnings.map((a,i)=>{const it=c.items[i];return `<h2>3.${i+1} Awning #${i+1}${a.lokasi?' — '+esc(a.lokasi):''}</h2>
+    <table>${rowsHTML(AWN.filter(f=>f.k&&f.t!=='dim'&&!['harga_kps','harga_tetap','nota','unit'].includes(f.k)),a)}
+    <tr><td class="k">Ukuran (${esc(a.unit||'kaki')})</td><td>${AWN.filter(f=>f.t==='dim'&&num(a[f.k])).map(f=>`${esc(f.l)}: <b>${fx(a[f.k],3)}</b>`).join(' · ')||'-'}</td></tr>
+    <tr><td class="k">Keluasan</td><td><b>${fx(it.sqft)} kps</b> (${fx(it.m2)} m²)</td></tr>
+    <tr><td class="k">Harga</td><td>${num(a.harga_tetap)?'Lump-sum ':num(a.harga_kps)?`${RM(a.harga_kps)}/kps × ${fx(it.sqft)} = `:''}<b>${RM(it.price)}</b></td></tr>
+    ${a.nota?`<tr><td class="k">Nota</td><td>${esc(a.nota).replace(/\n/g,'<br>')}</td></tr>`:''}</table>`}).join('')}
+  ${BOTTOM.map(s=>{const h=rowsHTML(s.f,d);return h?`<h2>${esc(s.t)}</h2><table>${h}</table>`:''}).join('')}
+  <h2>7. Ringkasan Anggaran Harga</h2><table>
+    ${c.items.map((it,i)=>`<tr><td>Awning #${i+1} ${esc(r.awnings[i].lokasi||'')} — ${esc([r.awnings[i].jenis,r.awnings[i].bumbung].filter(Boolean).join(', '))} (${fx(it.sqft)} kps)</td><td style="text-align:right">${RM(it.price)}</td></tr>`).join('')}
+    ${num(d.kos_tambahan)?`<tr><td>Item tambahan</td><td style="text-align:right">${RM(d.kos_tambahan)}</td></tr>`:''}
+    ${num(d.pengangkutan)?`<tr><td>Pengangkutan / lain-lain</td><td style="text-align:right">${RM(d.pengangkutan)}</td></tr>`:''}
+    ${num(d.diskaun)?`<tr><td>Diskaun</td><td style="text-align:right">− ${RM(d.diskaun)}</td></tr>`:''}
+    <tr class="totrow"><td>JUMLAH ANGGARAN</td><td style="text-align:right">${RM(c.total)}</td></tr>
+    <tr><td>Deposit ${fx(d.deposit_pct,1)}%</td><td style="text-align:right">${RM(c.dep)}</td></tr>
+    <tr><td>Baki</td><td style="text-align:right">${RM(c.total-c.dep)}</td></tr></table>
+  <p class="noteP">* Harga di atas adalah anggaran awal berdasarkan ukuran semasa lawatan tapak dan tertakluk kepada sebut harga rasmi.</p>
+  ${sk?`<h2>9. Lakaran Pelan / Ukuran</h2><img class="sketch" src="${sk}">`:''}
+  ${r.photos.length?`<h2>8. Gambar Tapak (${r.photos.length})</h2><div class="pgrid">${r.photos.map((p,i)=>`<figure><img src="${p.data}"><figcaption>${i+1}. ${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`:''}
+  <div class="sign"><div>${r.sign?`<img src="${r.sign}">`:'<div style="height:70px"></div>'}<div class="ln">Tandatangan pelanggan<br>${esc(r.signName||d.nama||'')} ${r.signDate?'· '+esc(fmtDate(r.signDate)):''}</div></div>
+  <div><div style="height:70px"></div><div class="ln">Disediakan oleh<br>${esc(d.staf||'')}</div></div></div>`;
+  await Promise.all($$('img',P).map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+}
+async function doPrint(){
+  await buildPrint();
+  const old=document.title;document.title=`SiteVisit_${cur.id}_${(cur.data.nama||'').replace(/[^\w]+/g,'_')}`;
+  window.print();setTimeout(()=>document.title=old,1000);
+}
+
+/* ================= WHATSAPP ================= */
+function waText(r){
+  const d=r.data,c=calc(r),L=[];
+  L.push('*SITE VISIT AWNING*'+(settings.co?' – '+settings.co:''));
+  L.push(`ID: ${r.id}`,`Tarikh: ${fmtDate(d.tarikh)} ${d.masa||''}`,`Staf: ${d.staf||'-'}`,'');
+  L.push(`*Pelanggan:* ${d.nama||'-'}`,`Tel: ${d.telefon||'-'}`,`Alamat: ${(d.alamat||'-').replace(/\n/g,', ')}`);
+  if(d.lokasi)L.push('Peta: https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.lokasi));
+  if(d.jenis_rumah)L.push(`Rumah: ${d.jenis_rumah}${d.tingkat?', '+d.tingkat+' tingkat':''}`);
+  if(valStr(d.halangan))L.push(`Halangan: ${valStr(d.halangan)}`);
+  r.awnings.forEach((a,i)=>{const it=c.items[i];L.push('',`*Awning #${i+1}${a.lokasi?': '+a.lokasi:''}*`);
+    if(a.jenis)L.push(`• Rekaan: ${a.jenis}`);
+    if(a.bumbung)L.push(`• Bumbung: ${[a.bumbung,a.tebal,a.warna_bumbung].filter(Boolean).join(' / ')}`);
+    if(a.rangka)L.push(`• Rangka: ${[a.rangka,a.saiz_rangka,a.kemasan,a.warna_rangka].filter(Boolean).join(' / ')}`);
+    if(a.siling&&a.siling!=='Tiada siling')L.push(`• Siling: ${[a.siling,a.warna_siling].filter(Boolean).join(' / ')}`);
+    if(num(a.tiang))L.push(`• Tiang: ${a.tiang}${a.saiz_tiang?' ('+a.saiz_tiang+')':''}`);
+    L.push(`• Ukuran: ${fx(a.panjang,3)} × ${fx(a.unjuran,3)} ${a.unit||'kaki'} = ${fx(it.sqft)} kps`);
+    if(num(a.tinggi_dinding)||num(a.tinggi_depan))L.push(`• Tinggi: dinding ${fx(a.tinggi_dinding,3)} / depan ${fx(a.tinggi_depan,3)} ${a.unit||'kaki'}`);
+    if(it.price)L.push(`• Harga: ${RM(it.price)}`);
+    if(a.nota)L.push(`• Nota: ${a.nota}`);
+  });
+  if(valStr(d.tambahan))L.push('',`*Tambahan:* ${valStr(d.tambahan)}`);
+  L.push('',`*Jumlah keluasan:* ${fx(c.sqft)} kps`,`*Anggaran harga:* ${RM(c.total)}`);
+  if(num(d.deposit_pct))L.push(`Deposit ${fx(d.deposit_pct,1)}%: ${RM(c.dep)}`);
+  L.push(`Status: ${d.status||''}`);
+  if(d.nota_akhir)L.push(`Nota: ${d.nota_akhir}`);
+  return L.join('\n');
+}
+async function doWa(){
+  await saveNow();const t=waText(cur);
+  if(!settings.wa&&navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
+  window.open('https://wa.me/'+(settings.wa||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t),'_blank');
+}
+
+/* ================= PHOTOS ================= */
+function compress(file,max=1400,q=.75){return new Promise(res=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url;
+})}
+async function addPhotos(files){
+  for(const f of files){const d=await compress(f);if(d)cur.photos.push({data:d,cap:''});}
+  renderPhotos();saveNow();
+}
+
+/* ================= EXPORT / IMPORT ================= */
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+async function exportJSON(){const all=await DB.all();download(`backup-sitevisit-${today()}.json`,JSON.stringify({app:'site-visit-awning',v:1,exported:new Date().toISOString(),settings,visits:all}),'application/json');}
+async function importJSON(file){
+  try{const j=JSON.parse(await file.text());const list=Array.isArray(j)?j:j.visits;if(!Array.isArray(list))throw 0;
+    let n=0;for(const v of list){if(v&&v.id&&v.data){v.awnings=v.awnings||[];v.photos=v.photos||[];await DB.put(v);n++;}}
+    alert(`${n} rekod dipulihkan.`);renderList();
+  }catch(e){alert('Fail backup tidak sah.');}
+}
+async function exportCSV(){
+  const all=(await DB.all()).sort((a,b)=>(a.data.tarikh||'').localeCompare(b.data.tarikh||''));
+  const H=['ID','Tarikh','Staf','Pelanggan','Telefon','Alamat','Jenis rumah','Lokasi awning','Jenis','Bumbung','Rangka','Siling','Jumlah kps','Anggaran (RM)','Status','Follow-up','Nota'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+  const rows=all.map(r=>{const d=r.data,c=calc(r),j=k=>r.awnings.map(a=>a[k]).filter(Boolean).join(' | ');
+    return [r.id,d.tarikh,d.staf,d.nama,d.telefon,d.alamat,d.jenis_rumah,j('lokasi'),j('jenis'),j('bumbung'),j('rangka'),j('siling'),c.sqft.toFixed(2),c.total.toFixed(2),d.status,d.tarikh_followup,d.nota_akhir].map(q).join(',')});
+  download(`sitevisit-${today()}.csv`,'﻿'+[H.map(q).join(','),...rows].join('\r\n'),'text/csv');
+}
+
+/* ================= INIT ================= */
+async function init(){
+  await DB.open();
+  $('#secTop').innerHTML=sectionsHTML(TOP);
+  $('#secBottom').innerHTML=sectionsHTML(BOTTOM);
+  $('#fStatus').innerHTML='<option value="">Semua status</option>'+STATUS.map(s=>`<option>${esc(s)}</option>`).join('');
+  sketchPad=new Pad($('#sketch'),$('#sketchBar'),{size:3,onchange:scheduleSave});
+  signPad=new Pad($('#sign'),$('#signBar'),{size:3.5,colors:['#111','#1f5fbf'],text:false,onchange:scheduleSave});
+
+  const form=$('#form');
+  form.addEventListener('input',e=>{if(e.target.closest('.ph')){const i=+e.target.closest('.ph').dataset.i;cur.photos[i].cap=e.target.value;}recalc();scheduleSave();});
+  form.addEventListener('change',()=>{recalc();scheduleSave();});
+  form.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.matches('[data-gps]')){
+      if(!navigator.geolocation)return alert('GPS tidak disokong.');
+      t.textContent='…';
+      navigator.geolocation.getCurrentPosition(p=>{const inp=t.previousElementSibling;inp.value=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);t.textContent='📍';recalc();scheduleSave();},
+        err=>{t.textContent='📍';alert('Gagal dapatkan lokasi: '+err.message)},{enableHighAccuracy:true,timeout:15000});
+    }
+    if(t.matches('[data-rm]')){const i=+t.closest('.acard').dataset.i;if(cur.awnings.length<2)return alert('Sekurang-kurangnya satu awning.');if(confirm(`Padam Awning #${i+1}?`)){recalc();cur.awnings.splice(i,1);renderAwnings();scheduleSave();}}
+    if(t.matches('[data-dup]')){recalc();const i=+t.closest('.acard').dataset.i;cur.awnings.splice(i+1,0,JSON.parse(JSON.stringify(cur.awnings[i])));renderAwnings();scheduleSave();}
+    if(t.matches('[data-rmph]')){const i=+t.closest('.ph').dataset.i;if(confirm('Padam gambar ini?')){cur.photos.splice(i,1);renderPhotos();scheduleSave();}}
+    if(t.matches('.ph img')){const d=$('#imgView');d.querySelector('img').src=t.src;d.showModal();}
+  });
+  $('#imgView').addEventListener('click',()=>$('#imgView').close());
+  $('#btnAddAwning').onclick=()=>{recalc();cur.awnings.push(newAwning());renderAwnings();scheduleSave();$$('#awnings .acard').pop().scrollIntoView({behavior:'smooth'});};
+  $('#btnCam').onclick=()=>$('#fCam').click();$('#btnGal').onclick=()=>$('#fGal').click();
+  $('#fCam').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
+  $('#fGal').onchange=e=>{addPhotos([...e.target.files]);e.target.value='';};
+
+  $('#btnNew').onclick=async()=>{const r=newRecord();await DB.put(r);openRecord(r);};
+  $('#list').addEventListener('click',async e=>{const c=e.target.closest('.vcard');if(c)openRecord(await DB.get(c.dataset.id));});
+  $('#q').oninput=renderList;$('#fStatus').onchange=renderList;
+  const toList=async()=>{if(cur)await saveNow();show('list');};
+  $('#btnHome').onclick=toList;$('#bbList').onclick=toList;
+  $('#bbPrint').onclick=doPrint;$('#bbWa').onclick=doWa;
+  $('#btnDel').onclick=async()=>{if(confirm('Padam rekod site visit ini? Tindakan ini tidak boleh diundur.')){await DB.del(cur.id);cur=null;show('list');}};
+  $('#btnDup').onclick=async()=>{await saveNow();const r=JSON.parse(JSON.stringify(cur));Object.assign(r,{id:genId(),created:Date.now(),photos:[],sign:'',signName:'',signDate:''});r.data.tarikh=today();r.data.masa=nowTime();r.data.status=STATUS[0];await DB.put(r);openRecord(r);};
+  $('#btnExport').onclick=exportJSON;$('#btnCsv').onclick=exportCSV;
+  $('#btnImport').onclick=()=>$('#importFile').click();
+  $('#importFile').onchange=e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value='';};
+
+  const dlg=$('#dlgSettings');
+  $('#btnSettings').onclick=()=>{$('#setCo').value=settings.co||'';$('#setSsm').value=settings.ssm||'';$('#setAddr').value=settings.addr||'';$('#setStaf').value=settings.staf||'';$('#setWa').value=settings.wa||'';$('#setRate').value=settings.rate||'';dlg.showModal();};
+  $('#setCancel').onclick=()=>dlg.close();
+  $('#setSave').onclick=()=>{settings={co:$('#setCo').value.trim(),ssm:$('#setSsm').value.trim(),addr:$('#setAddr').value.trim(),staf:$('#setStaf').value.trim(),wa:$('#setWa').value.trim(),rate:$('#setRate').value};
+    try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(e){}dlg.close();if(!cur)show('list');};
+
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur)saveNow();});
+  show('list');
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
+init();
+</script>
+</body>
+</html>
