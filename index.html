@@ -73,6 +73,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri2);bo
 .chip input:checked+span{background:var(--pri2);border-color:var(--pri2);color:#fff}
 .chip input:focus-visible+span{box-shadow:0 0 0 3px #16697a44}
 .gps{display:flex;gap:6px}
+[hidden]{display:none!important}
+.chip .dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #0003}
+.steel{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:8px}
+.glist{display:grid;gap:8px;margin-bottom:8px}
+.grow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:6px;align-items:center}
+.grow input{padding-left:8px;padding-right:8px}.grow .sfx input{padding-right:34px}
+@media (max-width:560px){.grow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) auto}.grow>input[data-g=pos]{grid-column:1/-1}}
 .gps input{flex:1}
 .gps a{align-self:center;font-size:13px}
 
@@ -197,23 +204,26 @@ dialog .df{padding:0 16px 14px;display:flex;gap:8px;justify-content:flex-end}
         </div>
       </details>
 
-      <div id="secBottom"></div>
-
       <details class="sec" open>
-        <summary>7. Ringkasan Anggaran Harga</summary>
-        <div class="sbody"><div class="summary" id="summary"></div>
-          <p class="hint">Keluasan dikira = Panjang × Unjuran (kaki persegi). Harga ini anggaran awal sahaja, tertakluk kepada sebut harga rasmi.</p></div>
+        <summary>4. Kotak Lukis Ukuran</summary>
+        <div class="sbody">
+          <div class="padbar" id="sketchBar"></div>
+          <div class="padwrap grid-bg"><canvas class="pad" id="sketch" width="1000" height="760"></canvas></div>
+          <p class="hint">Lukis pelan atas / pandangan depan. Guna “／ Garis” atau “▭ Kotak” untuk bentuk, dan “T Teks” untuk tulis ukuran.</p>
+        </div>
       </details>
 
       <details class="sec" open>
-        <summary>8. Gambar Tapak</summary>
+        <summary>5. Gambar Site</summary>
         <div class="sbody">
           <div class="toolbar">
-            <button type="button" class="btn" id="btnCam">📷 Ambil Gambar</button>
-            <button type="button" class="btn sec" id="btnGal">🖼 Dari Galeri</button>
+            <button type="button" class="btn" id="btnGal">⬆ Upload Gambar Site</button>
+            <button type="button" class="btn sec" id="btnCam">📷 Ambil Gambar</button>
+            <span class="hint" id="phCount" style="align-self:center"></span>
             <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
             <input type="file" id="fGal" accept="image/*" multiple hidden>
           </div>
+          <datalist id="dlSteelSz"></datalist><datalist id="dlSteelTb"></datalist>
           <datalist id="capList">
             <option>Pandangan depan rumah</option><option>Kawasan awning</option><option>Dinding sokongan</option>
             <option>Kedudukan tiang</option><option>Halangan / wayar</option><option>Ukuran</option>
@@ -223,13 +233,12 @@ dialog .df{padding:0 16px 14px;display:flex;gap:8px;justify-content:flex-end}
         </div>
       </details>
 
+      <div id="secBottom"></div>
+
       <details class="sec" open>
-        <summary>9. Lakaran Pelan / Ukuran</summary>
-        <div class="sbody">
-          <div class="padbar" id="sketchBar"></div>
-          <div class="padwrap grid-bg"><canvas class="pad" id="sketch" width="1000" height="700"></canvas></div>
-          <p class="hint">Lukis pelan atas (plan view), kedudukan tiang &amp; ukuran. Guna “T Teks” untuk tulis ukuran.</p>
-        </div>
+        <summary>9. Ringkasan Anggaran Harga</summary>
+        <div class="sbody"><div class="summary" id="summary"></div>
+          <p class="hint">Keluasan dikira = Panjang × Unjuran (kaki persegi). Harga ini anggaran awal sahaja, tertakluk kepada sebut harga rasmi.</p></div>
       </details>
 
       <details class="sec" open>
@@ -308,14 +317,14 @@ const TOP=[
 ];
 
 const BOTTOM=[
- {t:'4. Kerja & Item Tambahan',f:[
+ {t:'6. Kerja & Item Tambahan',f:[
   F('tambahan','Item tambahan','checks',['Lampu downlight','Lampu LED strip','Kipas siling','Suis & pendawaian','Bidai / roller blind','Panel tepi (side panel)','Grill / pagar','Buang awning lama','Tapak tiang / kerja simen','Cat semula dinding','Scaffolding / tangga tinggi','Angkut buang sisa'],null,'full'),
   F('bil_lampu','Bilangan lampu','number'),
   F('bil_kipas','Bilangan kipas','number'),
   F('kos_tambahan','Kos item tambahan','money'),
   F('nota_tambahan','Butiran item tambahan','textarea',null,'','full'),
  ]},
- {t:'5. Harga & Terma',f:[
+ {t:'7. Harga & Terma',f:[
   F('pengangkutan','Pengangkutan / kos lain','money'),
   F('diskaun','Diskaun','money'),
   F('deposit_pct','Deposit (%)','number'),
@@ -323,7 +332,7 @@ const BOTTOM=[
   F('tempoh','Anggaran tempoh kerja','text',null,'cth: 3 hari'),
   F('waranti','Waranti','text',null,'cth: 1 tahun bocor'),
  ]},
- {t:'6. Status & Susulan',f:[
+ {t:'8. Status & Susulan',f:[
   F('status','Status','select',STATUS),
   F('keputusan','Peluang jadi','radio',['Tinggi','Sederhana','Rendah']),
   F('tarikh_followup','Tarikh follow-up','date'),
@@ -332,40 +341,67 @@ const BOTTOM=[
  ]}
 ];
 
+const FRAMEC=[['Hitam','#1b1b1b'],['Putih','#f7f7f5'],['Grey','#7d8287'],['Dark grey','#3e4247'],['Coklat','#5a3b28'],['Champagne','#c9b38a'],['Silver','#c4c8cc'],['Woodgrain','#9a6a3f']];
+const ROOFC=[['Clear','#e9f4f8'],['Bronze','#9c6b3c'],['Grey / smoke','#6f7378'],['Biru','#4f86b8'],['Hijau','#5c9a6a'],['Opal (putih susu)','#efefea'],['Hitam','#1b1b1b'],['Merah','#a83232']];
+const CEILC=[['Putih','#f7f7f5'],['Grey','#8a8f94'],['Hitam','#1b1b1b'],['Woodgrain cerah','#c89a66'],['Woodgrain gelap','#6b4429'],['Champagne','#c9b38a'],['Silver','#c4c8cc']];
+const GLASSC=[['Clear','#e9f4f8'],['Grey / smoke','#6f7378'],['Bronze','#9c6b3c'],['Hijau','#5c9a6a'],['Biru','#4f86b8'],['Frosted','#dfe3e6']];
+const STEEL_SZ=['1"x1"','1"x2"','1.5"x1.5"','1.5"x3"','2"x2"','2"x3"','2"x4"','2"x6"','3"x3"','3"x6"','4"x4"','4"x6"','4"x8"','5"x5"','6"x6"'];
+const STEEL_TB=['1.2mm','1.6mm','2.0mm','2.3mm','2.5mm','3.0mm','4.0mm','5.0mm'];
+const S=(f,show)=>Object.assign(f,{show});
+
 const AWN=[
- {h:'Lokasi & Rekaan'},
+ {h:'Lokasi & Jenis Awning'},
  F('lokasi','Lokasi awning','select',['Porch depan','Belakang / dapur','Tepi rumah','Laluan / walkway','Pintu masuk','Balkoni','Tingkap','Ampaian','Kaki lima kedai','Lain-lain']),
- F('jenis','Jenis rekaan','select',['C-Roof (melengkung)','Flat / cerun rata','Gable (pelana)','Curve / dome','Lean-to','Retractable / lipat','Skylight','Pergola','Membrane / kain','Lain-lain']),
- {h:'Bumbung'},
- F('bumbung','Bahan bumbung','select',['Polycarbonate solid','Polycarbonate twinwall','Kaca laminated','Kaca tempered','ACP (aluminium composite)','Metal deck','Metal deck + PU foam','Spandek','Zink','Genting','Lain-lain']),
- F('tebal','Ketebalan','text',null,'cth: 6mm / 10.38mm / 0.47mm'),
- F('warna_bumbung','Warna / tint bumbung','text',null,'cth: Clear, Bronze, Grey'),
+ F('jenis','Jenis awning','radio',['C-Roof (melengkung)','Flat / cerun rata','Gable (pelana)','Curve / dome','Lean-to','Skylight','Pergola','Retractable / lipat','Membrane / kain','Lain-lain'],null,'full'),
+ {h:'Roof (Bumbung)'},
+ F('bumbung','Bahan roof','select',['Polycarbonate solid','Polycarbonate twinwall','Kaca laminated','Kaca tempered','ACP (aluminium composite)','Metal deck','Metal deck + PU foam','Spandek','Zink','Genting','Lain-lain']),
+ F('tebal','Ketebalan roof','text',null,'cth: 6mm / 10.38mm / 0.47mm'),
  F('cerun','Arah air / cerun','select',['','Ke depan','Ke belakang (dinding)','Ke kiri','Ke kanan']),
- {h:'Rangka & Tiang'},
- F('rangka','Bahan rangka','select',['Besi hollow GI','Besi hollow mild steel','Aluminium','Stainless steel','H-beam / I-beam','Lain-lain']),
- F('saiz_rangka','Saiz rangka utama','text',null,'cth: 2"x4" 1.6mm'),
- F('kemasan','Kemasan','select',['Cat spray','Powder coat','Galvanized','Tiada']),
- F('warna_rangka','Warna rangka','text',null,'cth: Hitam matte'),
- F('tiang','Bilangan tiang','number'),
- F('saiz_tiang','Saiz tiang','text',null,'cth: 4"x4"'),
- F('pemasangan','Cara pemasangan','checks',['Bracket ke dinding','Atas rasuk / beam','Tiang berdiri','Chemical anchor','Dynabolt','Kimpal ke struktur sedia ada'],null,'full'),
- {h:'Siling'},
- F('siling','Jenis siling','select',['Tiada siling','Aluminium strip / panel','PVC panel','Woodgrain','ACP','Gypsum','Lain-lain']),
- F('warna_siling','Warna siling','text'),
- {h:'Ukuran'},
+ F('warna_bumbung','Color roof','color',ROOFC),
+ {h:'Frame (Rangka)'},
+ F('rangka','Bahan frame','select',['Besi hollow GI','Besi hollow mild steel','Aluminium','Stainless steel','H-beam / I-beam','Lain-lain']),
+ F('kemasan','Kemasan frame','select',['Cat spray','Powder coat','Galvanized','Tiada']),
+ F('warna_rangka','Color frame','color',FRAMEC),
+ {h:'Saiz Besi'},
+ F('s_wall','Wall support','steel'),
+ F('s_rafter','Rafter','steel'),
+ F('s_beam','Beam','steel'),
+ F('s_pillar','Pillar','steel'),
+ {h:'Main Support'},
+ F('main_support','Main support','checks',['Pillar','Cross support','Tieback'],null,'full'),
+ S(F('tiang','Bilangan pillar','number'),'main_support=Pillar'),
+ S(F('bil_cross','Bilangan cross support','number'),'main_support=Cross support'),
+ S(F('bil_tieback','Bilangan tieback','number'),'main_support=Tieback'),
+ F('pemasangan','Cara pemasangan','checks',['Bracket ke dinding','Atas rasuk / beam','Chemical anchor','Dynabolt','Kimpal ke struktur sedia ada'],null,'full'),
+ {h:'Ceiling (Siling)'},
+ F('siling','Jenis ceiling','radio',['Tiada ceiling','Aluminium ceiling','Plaster ceiling','PVC ceiling','Woodgrain'],null,'full'),
+ S(F('warna_siling','Color ceiling','color',CEILC),'siling=!Tiada ceiling'),
+ S(F('lampu_siling','Lampu di ceiling','text',null,'cth: 4 downlight'),'siling=!Tiada ceiling'),
+ {h:'Gutter'},
+ F('gutter','Mahu gutter?','radio',['Ya','Tidak'],null,'full'),
+ S(F('gutter_jenis','Jenis gutter','checks',['Gutter depan','Gutter tepi','Gutter di dinding','Concealed gutter','Downpipe'],null,'full'),'gutter=Ya'),
+ S(F('gutter_panjang','Panjang gutter','dim'),'gutter=Ya'),
+ S(F('downpipe','Bilangan downpipe','number'),'gutter=Ya'),
+ F('kalis_bocor','Kalis bocor','checks',['Flashing ke dinding','Sealant silicone','Waterproofing'],null,'full'),
+ {h:'Glass'},
+ F('kaca','Mahu tambah glass?','radio',['Ya','Tidak'],null,'full'),
+ S(F('jenis_kaca','Jenis glass','select',['Tempered','Laminated','Clear float','Tinted','Frosted','Reflective','Lain-lain']),'kaca=Ya'),
+ S(F('tebal_kaca','Ketebalan glass','select',['','6mm','8mm','10mm','10.38mm','12mm','12.38mm','Lain-lain']),'kaca=Ya'),
+ S(F('warna_kaca','Color glass','color',GLASSC),'kaca=Ya'),
+ S(F('kaca_list','Saiz panel glass','glassrows',null,null,'full'),'kaca=Ya'),
+ S(F('harga_kaca','Harga glass seunit kps','money'),'kaca=Ya'),
+ {h:'Ukuran Awning'},
  F('unit','Unit ukuran','radio',['kaki','meter','mm'],null,'full'),
  F('panjang','Panjang / lebar depan (L)','dim'),
  F('unjuran','Unjuran keluar dari dinding (W)','dim'),
  F('tinggi_dinding','Tinggi di dinding','dim'),
- F('tinggi_depan','Tinggi di depan / tiang','dim'),
+ F('tinggi_depan','Tinggi di depan / pillar','dim'),
  F('lengkung','Tinggi lengkung (C-roof)','dim'),
- F('jarak_tiang','Jarak antara tiang','dim'),
+ F('jarak_tiang','Jarak antara pillar','dim'),
  {area:1},
- {h:'Air Hujan'},
- F('air_hujan','Sistem air hujan','checks',['Gutter / talang','Downpipe','Flashing ke dinding','Sealant silicone','Tiada'],null,'full'),
  {h:'Harga'},
- F('harga_kps','Harga seunit kps','money'),
- F('harga_tetap','ATAU harga lump-sum item ini','money'),
+ F('harga_kps','Harga awning seunit kps','money'),
+ F('harga_tetap','ATAU harga lump-sum awning','money'),
  F('nota','Nota item ini','textarea',null,'','full'),
 ];
 
@@ -406,22 +442,33 @@ try{settings=JSON.parse(localStorage.getItem(SET_KEY)||'{}')}catch(e){}
 /* ================= FIELD RENDER ================= */
 function fieldHTML(f,attr){
   const a=`${attr}="${f.k}"`, ph=f.ph?` placeholder="${esc(f.ph)}"`:'';
-  const cls='f'+(f.cls?' '+f.cls:'')+(['textarea','checks','gps'].includes(f.t)?' full':'');
-  let inp='';
+  const cls='f'+(f.cls?' '+f.cls:'')+(['textarea','checks','gps','color','steel','glassrows'].includes(f.t)?' full':'');
+  const sh=f.show?` data-show="${esc(f.show)}"`:'';
+  const W=(inner,lbl=true)=>`<div class="${cls}"${sh}>${lbl?`<label>${esc(f.l)}</label>`:`<span class="lbl">${esc(f.l)}</span>`}${inner}</div>`;
   switch(f.t){
-    case 'textarea': inp=`<textarea ${a}${ph} rows="3"></textarea>`;break;
-    case 'select': inp=`<select ${a}>${(f.o[0]===''||f.k==='status'?f.o:['',...f.o]).map(o=>`<option value="${esc(o)}">${o?esc(o):'— pilih —'}</option>`).join('')}</select>`;break;
+    case 'textarea': return W(`<textarea ${a}${ph} rows="3"></textarea>`);
+    case 'select': return W(`<select ${a}>${(f.o[0]===''||f.k==='status'?f.o:['',...f.o]).map(o=>`<option value="${esc(o)}">${o?esc(o):'— pilih —'}</option>`).join('')}</select>`);
     case 'radio': case 'checks':{const n=uid();
-      inp=`<div class="chips">${f.o.map(o=>`<label class="chip"><input type="${f.t==='radio'?'radio':'checkbox'}" name="${n}" value="${esc(o)}" ${a}><span>${esc(o)}</span></label>`).join('')}</div>`;
-      return `<div class="${cls}"><span class="lbl">${esc(f.l)}</span>${inp}</div>`;}
-    case 'money': inp=`<div class="sfx pfx"><input type="number" inputmode="decimal" step="0.01" min="0" ${a}${ph}><em>RM</em></div>`;break;
-    case 'dim': inp=`<div class="sfx"><input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}><em class="ulbl">kaki</em></div>`;break;
-    case 'number': inp=`<input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}>`;break;
-    case 'gps': inp=`<div class="gps"><input type="text" ${a}${ph}><button type="button" class="btn sm" data-gps>📍</button></div><a target="_blank" rel="noopener" class="maplink" hidden>Buka di Google Maps ↗</a>`;break;
-    default: inp=`<input type="${f.t}" ${a}${ph}>`;
+      return W(`<div class="chips">${f.o.map(o=>`<label class="chip"><input type="${f.t==='radio'?'radio':'checkbox'}" name="${n}" value="${esc(o)}" ${a}><span>${esc(o)}</span></label>`).join('')}</div>`,false);}
+    case 'color':{const n=uid();
+      return W(`<div class="chips">${f.o.map(([o,c])=>`<label class="chip"><input type="radio" name="${n}" value="${esc(o)}" ${a}><span><i class="dot" style="background:${c}"></i>${esc(o)}</span></label>`).join('')}</div>
+        <input type="text" ${attr}="${f.k}_lain" placeholder="Warna lain / kod warna (pilihan)" style="margin-top:6px">`,false);}
+    case 'steel': return W(`<div class="steel">
+        <input type="text" list="dlSteelSz" ${attr}="${f.k}_saiz" placeholder="Saiz">
+        <input type="text" list="dlSteelTb" ${attr}="${f.k}_tebal" placeholder="Tebal">
+        <div class="sfx"><input type="number" inputmode="numeric" min="0" ${attr}="${f.k}_qty" placeholder="Qty"><em>btg</em></div></div>`,false);
+    case 'glassrows': return W(`<div class="glist"></div><button type="button" class="btn sec sm" data-addg>＋ Tambah panel glass</button><div class="hint gsum"></div>`,false);
+    case 'money': return W(`<div class="sfx pfx"><input type="number" inputmode="decimal" step="0.01" min="0" ${a}${ph}><em>RM</em></div>`);
+    case 'dim': return W(`<div class="sfx"><input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}><em class="ulbl">kaki</em></div>`);
+    case 'number': return W(`<input type="number" inputmode="decimal" step="any" min="0" ${a}${ph}>`);
+    case 'gps': return W(`<div class="gps"><input type="text" ${a}${ph}><button type="button" class="btn sm" data-gps>📍</button></div><a target="_blank" rel="noopener" class="maplink" hidden>Buka di Google Maps ↗</a>`);
+    default: return W(`<input type="${f.t}" ${a}${ph}>`);
   }
-  return `<div class="${cls}"><label>${esc(f.l)}</label>${inp}</div>`;
 }
+function glassRowHTML(g){return `<div class="grow"><input type="text" data-g="pos" placeholder="Kedudukan (cth: tepi kiri)" value="${esc(g.pos)}"><div class="sfx"><input type="number" inputmode="decimal" step="any" min="0" data-g="lebar" placeholder="Lebar" value="${esc(g.lebar)}"><em class="ulbl">kaki</em></div><div class="sfx"><input type="number" inputmode="decimal" step="any" min="0" data-g="tinggi" placeholder="Tinggi" value="${esc(g.tinggi)}"><em class="ulbl">kaki</em></div><input type="number" inputmode="numeric" min="1" data-g="qty" placeholder="Qty" value="${esc(g.qty)}"><button type="button" class="btn bad sm" data-rmg>✕</button></div>`}
+function showOK(spec,o){const [k,v]=spec.split('=');const val=o[k];
+  const has=x=>Array.isArray(val)?val.includes(x):val===x;
+  return v.startsWith('!')?!!val&&!has(v.slice(1)):has(v);}
 function sectionsHTML(secs,offset){
   return secs.map((s,i)=>`<details class="sec" open><summary>${esc(s.t)}</summary><div class="sbody"><div class="grid">${s.f.map(f=>fieldHTML(f,'data-k')).join('')}</div></div></details>`).join('');
 }
@@ -448,7 +495,7 @@ function fill(root,attr,o){
 class Pad{
   constructor(canvas,bar,{size=3,colors=['#111','#c0392b','#1f5fbf'],text=true,onchange}={}){
     this.c=canvas;this.x=canvas.getContext('2d');this.size=size;this.color=colors[0];this.mode='pen';this.hist=[];this.blank=true;this.onchange=onchange;
-    const tools=[['pen','✏︎ Pen'],['erase','⌫ Padam']].concat(text?[['text','T Teks']]:[]);
+    const tools=[['pen','✏︎ Pen']].concat(text?[['line','／ Garis'],['rect','▭ Kotak'],['text','T Teks']]:[]).concat([['erase','⌫ Padam']]);
     bar.innerHTML=tools.map(([m,l])=>`<button type="button" class="tool${m==='pen'?' on':''}" data-m="${m}">${l}</button>`).join('')+
       colors.map((c,i)=>`<span class="swatch${i?'':' on'}" data-c="${c}" style="background:${c}"></span>`).join('')+
       `<button type="button" class="tool" data-a="undo">↶ Undo</button><button type="button" class="tool" data-a="clear">✕ Kosongkan</button>`;
@@ -461,16 +508,20 @@ class Pad{
     canvas.addEventListener('pointerdown',e=>{
       e.preventDefault();const p=this.pos(e);
       if(this.mode==='text'){const t=prompt('Tulis teks / ukuran:');if(t){this.snap();const x=this.x;x.globalCompositeOperation='source-over';x.fillStyle=this.color;x.font='bold 30px system-ui,sans-serif';x.fillText(t,p.x,p.y);this.blank=false;this.changed();}return;}
-      this.snap();this.down=true;this.last=p;canvas.setPointerCapture(e.pointerId);this.dot(p);
+      this.snap();this.down=true;this.last=this.start=p;canvas.setPointerCapture(e.pointerId);
+      if(this.mode==='line'||this.mode==='rect'){this.base=this.x.getImageData(0,0,canvas.width,canvas.height);return;}
+      this.dot(p);
     });
     canvas.addEventListener('pointermove',e=>{if(!this.down)return;e.preventDefault();
       const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+      if(this.mode==='line'||this.mode==='rect'){const p=this.pos(e);this.x.globalCompositeOperation='source-over';this.x.putImageData(this.base,0,0);this.shape(this.start,p);return;}
       for(const ev of evs){const p=this.pos(ev);this.line(this.last,p);this.last=p;}
     });
     const up=()=>{if(this.down){this.down=false;this.blank=false;this.changed();}};
     canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
   }
   style(){const x=this.x;x.globalCompositeOperation=this.mode==='erase'?'destination-out':'source-over';x.strokeStyle=x.fillStyle=this.color;x.lineWidth=this.mode==='erase'?this.size*8:this.size;x.lineCap=x.lineJoin='round';}
+  shape(a,b){this.style();const x=this.x;x.beginPath();if(this.mode==='rect')x.rect(a.x,a.y,b.x-a.x,b.y-a.y);else{x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);}x.stroke();}
   dot(p){this.style();this.x.beginPath();this.x.arc(p.x,p.y,this.x.lineWidth/2,0,Math.PI*2);this.x.fill();}
   line(a,b){this.style();const x=this.x;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
   pos(e){const r=this.c.getBoundingClientRect();return{x:(e.clientX-r.left)*this.c.width/r.width,y:(e.clientY-r.top)*this.c.height/r.height}}
@@ -496,14 +547,16 @@ function newRecord(){
     data:{tarikh:today(),masa:nowTime(),staf:settings.staf||'',status:STATUS[0],deposit_pct:'50'},
     awnings:[newAwning()],photos:[],sketch:'',sign:'',signName:'',signDate:''};
 }
-function newAwning(){return {unit:'kaki',harga_kps:settings.rate||''}}
+function newAwning(){return {unit:'kaki',harga_kps:settings.rate||'',kaca:'Tidak',kaca_list:[{qty:'1'}]}}
 
 function calc(r){
   let sqft=0,sub=0;
   const items=(r.awnings||[]).map(a=>{
     const k=TOFT[a.unit||'kaki']||1, L=num(a.panjang)*k, W=num(a.unjuran)*k, s=L*W;
-    const price=num(a.harga_tetap)>0?num(a.harga_tetap):s*num(a.harga_kps);
-    sqft+=s;sub+=price;return{sqft:s,m2:s/10.7639,price,L,W};
+    const gl=a.kaca==='Ya'?(a.kaca_list||[]).reduce((t,g)=>t+num(g.lebar)*k*num(g.tinggi)*k*(num(g.qty)||1),0):0;
+    const gp=gl*num(a.harga_kaca);
+    const price=(num(a.harga_tetap)>0?num(a.harga_tetap):s*num(a.harga_kps))+gp;
+    sqft+=s;sub+=price;return{sqft:s,m2:s/10.7639,price,L,W,gl,gp};
   });
   const d=r.data||{};
   const total=sub+num(d.kos_tambahan)+num(d.pengangkutan)-num(d.diskaun);
@@ -520,7 +573,8 @@ function awningCardHTML(i){
 }
 function renderAwnings(){
   const box=$('#awnings');box.innerHTML=cur.awnings.map((_,i)=>awningCardHTML(i)).join('');
-  $$('.acard',box).forEach((c,i)=>fill(c,'data-a',cur.awnings[i]));
+  $$('.acard',box).forEach((c,i)=>{const a=cur.awnings[i];fill(c,'data-a',a);
+    const gl=$('.glist',c);gl.innerHTML=(a.kaca_list&&a.kaca_list.length?a.kaca_list:[{qty:'1'}]).map(glassRowHTML).join('');});
   recalc();
 }
 function renderPhotos(){
@@ -528,14 +582,16 @@ function renderPhotos(){
 }
 function recalc(){
   if(!cur)return;
-  cur.awnings=$$('#awnings .acard').map(c=>collect(c,'data-a'));
+  cur.awnings=$$('#awnings .acard').map(c=>Object.assign(collect(c,'data-a'),{kaca_list:$$('.grow',c).map(r=>collect(r,'data-g'))}));
   cur.data=collect($('#form'),'data-k');
   const r=calc(cur);
   $$('#awnings .acard').forEach((c,i)=>{
     const a=cur.awnings[i],it=r.items[i],u=a.unit||'kaki';
     $$('.ulbl',c).forEach(e=>e.textContent=u);
+    $$('[data-show]',c).forEach(e=>e.hidden=!showOK(e.dataset.show,a));
+    const gs=$('.gsum',c);if(gs)gs.textContent=it.gl?`Jumlah glass: ${fx(it.gl)} kps${it.gp?' · '+RM(it.gp):''}`:'';
     c.querySelector('.ah b').textContent=`Awning #${i+1}${a.lokasi?' — '+a.lokasi:''}`;
-    c.querySelector('.areaout').innerHTML=`<span>Keluasan: <b>${fx(it.sqft)} kps</b></span><span>(${fx(it.m2)} m²)</span><span>Saiz: ${fx(it.L)}' × ${fx(it.W)}'</span><span>Harga item: <b>${RM(it.price)}</b></span>`;
+    c.querySelector('.areaout').innerHTML=`<span>Keluasan: <b>${fx(it.sqft)} kps</b></span><span>(${fx(it.m2)} m²)</span><span>Saiz: ${fx(it.L)}' × ${fx(it.W)}'</span>${it.gl?`<span>Glass: <b>${fx(it.gl)} kps</b></span>`:''}<span>Harga item: <b>${RM(it.price)}</b></span>`;
   });
   const d=cur.data;
   $('#summary').innerHTML=`<table>
@@ -552,6 +608,7 @@ function recalc(){
   const ml=$('.maplink');const g=(d.lokasi||'').trim();
   if(ml){ml.hidden=!g;ml.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g);}
   $('#hTitle').textContent=d.nama||'Site Visit Baru';
+  $('#phCount').textContent=cur.photos.length?cur.photos.length+' gambar':'';
   $('#hSub').textContent=cur.id+(d.tarikh?' · '+fmtDate(d.tarikh):'');
 }
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
@@ -601,9 +658,14 @@ async function renderList(){
 }
 
 /* ================= PRINT / PDF ================= */
+function steelStr(o,k){const sz=o[k+'_saiz'],tb=o[k+'_tebal'],q=o[k+'_qty'];return [sz,tb].filter(Boolean).join(' × ')+(num(q)?` (${q} batang)`:'')}
+function glassStr(a){return (a.kaca_list||[]).filter(g=>num(g.lebar)||num(g.tinggi)).map((g,i)=>`${g.pos||'Panel '+(i+1)}: ${fx(g.lebar,3)} × ${fx(g.tinggi,3)} ${a.unit||'kaki'} × ${num(g.qty)||1}`)}
 function valStr(v){return Array.isArray(v)?v.join(', '):String(v??'')}
 function rowsHTML(fields,o){
-  return fields.filter(f=>f.k).map(f=>{let v=valStr(o[f.k]).trim();if(!v)return'';
+  return fields.filter(f=>f.k&&f.t!=='glassrows'&&(!f.show||showOK(f.show,o))).map(f=>{let v=valStr(o[f.k]).trim();
+    if(f.t==='color')v=[v,o[f.k+'_lain']].filter(Boolean).join(' – ');
+    if(f.t==='steel')v=steelStr(o,f.k);
+    if(!v)return'';
     if(f.t==='date')v=fmtDate(v);if(f.t==='money')v=RM(v);
     let h=esc(v).replace(/\n/g,'<br>');
     if(f.t==='gps')h+=` (<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">peta</a>)`;
@@ -612,7 +674,7 @@ function rowsHTML(fields,o){
 async function buildPrint(){
   await saveNow();
   const r=cur,d=r.data,c=calc(r);
-  const sk=r.sketch?await composite(r.sketch,1000,700,true):'';
+  const sk=r.sketch?await composite(r.sketch,1000,760,true):'';
   const P=$('#printArea');
   const tbl=(rows)=>rows?`<table>${rows}</table>`:'<p>-</p>';
   P.innerHTML=`
@@ -624,10 +686,13 @@ async function buildPrint(){
     <table>${rowsHTML(AWN.filter(f=>f.k&&f.t!=='dim'&&!['harga_kps','harga_tetap','nota','unit'].includes(f.k)),a)}
     <tr><td class="k">Ukuran (${esc(a.unit||'kaki')})</td><td>${AWN.filter(f=>f.t==='dim'&&num(a[f.k])).map(f=>`${esc(f.l)}: <b>${fx(a[f.k],3)}</b>`).join(' · ')||'-'}</td></tr>
     <tr><td class="k">Keluasan</td><td><b>${fx(it.sqft)} kps</b> (${fx(it.m2)} m²)</td></tr>
-    <tr><td class="k">Harga</td><td>${num(a.harga_tetap)?'Lump-sum ':num(a.harga_kps)?`${RM(a.harga_kps)}/kps × ${fx(it.sqft)} = `:''}<b>${RM(it.price)}</b></td></tr>
+    ${a.kaca==='Ya'&&glassStr(a).length?`<tr><td class="k">Saiz panel glass</td><td>${glassStr(a).map(esc).join('<br>')}<br><b>Jumlah glass: ${fx(it.gl)} kps</b>${it.gp?` · ${RM(a.harga_kaca)}/kps = ${RM(it.gp)}`:''}</td></tr>`:''}
+    <tr><td class="k">Harga</td><td>${num(a.harga_tetap)?'Lump-sum '+RM(a.harga_tetap):num(a.harga_kps)?`${RM(a.harga_kps)}/kps × ${fx(it.sqft)} = ${RM(it.price-it.gp)}`:''}${it.gp?` + glass ${RM(it.gp)}`:''} → <b>${RM(it.price)}</b></td></tr>
     ${a.nota?`<tr><td class="k">Nota</td><td>${esc(a.nota).replace(/\n/g,'<br>')}</td></tr>`:''}</table>`}).join('')}
+  ${sk?`<h2>4. Lakaran Ukuran</h2><img class="sketch" src="${sk}">`:''}
+  ${r.photos.length?`<h2>5. Gambar Site (${r.photos.length})</h2><div class="pgrid">${r.photos.map((p,i)=>`<figure><img src="${p.data}"><figcaption>${i+1}. ${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`:''}
   ${BOTTOM.map(s=>{const h=rowsHTML(s.f,d);return h?`<h2>${esc(s.t)}</h2><table>${h}</table>`:''}).join('')}
-  <h2>7. Ringkasan Anggaran Harga</h2><table>
+  <h2>9. Ringkasan Anggaran Harga</h2><table>
     ${c.items.map((it,i)=>`<tr><td>Awning #${i+1} ${esc(r.awnings[i].lokasi||'')} — ${esc([r.awnings[i].jenis,r.awnings[i].bumbung].filter(Boolean).join(', '))} (${fx(it.sqft)} kps)</td><td style="text-align:right">${RM(it.price)}</td></tr>`).join('')}
     ${num(d.kos_tambahan)?`<tr><td>Item tambahan</td><td style="text-align:right">${RM(d.kos_tambahan)}</td></tr>`:''}
     ${num(d.pengangkutan)?`<tr><td>Pengangkutan / lain-lain</td><td style="text-align:right">${RM(d.pengangkutan)}</td></tr>`:''}
@@ -636,8 +701,6 @@ async function buildPrint(){
     <tr><td>Deposit ${fx(d.deposit_pct,1)}%</td><td style="text-align:right">${RM(c.dep)}</td></tr>
     <tr><td>Baki</td><td style="text-align:right">${RM(c.total-c.dep)}</td></tr></table>
   <p class="noteP">* Harga di atas adalah anggaran awal berdasarkan ukuran semasa lawatan tapak dan tertakluk kepada sebut harga rasmi.</p>
-  ${sk?`<h2>9. Lakaran Pelan / Ukuran</h2><img class="sketch" src="${sk}">`:''}
-  ${r.photos.length?`<h2>8. Gambar Tapak (${r.photos.length})</h2><div class="pgrid">${r.photos.map((p,i)=>`<figure><img src="${p.data}"><figcaption>${i+1}. ${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`:''}
   <div class="sign"><div>${r.sign?`<img src="${r.sign}">`:'<div style="height:70px"></div>'}<div class="ln">Tandatangan pelanggan<br>${esc(r.signName||d.nama||'')} ${r.signDate?'· '+esc(fmtDate(r.signDate)):''}</div></div>
   <div><div style="height:70px"></div><div class="ln">Disediakan oleh<br>${esc(d.staf||'')}</div></div></div>`;
   await Promise.all($$('img',P).map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
@@ -658,11 +721,15 @@ function waText(r){
   if(d.jenis_rumah)L.push(`Rumah: ${d.jenis_rumah}${d.tingkat?', '+d.tingkat+' tingkat':''}`);
   if(valStr(d.halangan))L.push(`Halangan: ${valStr(d.halangan)}`);
   r.awnings.forEach((a,i)=>{const it=c.items[i];L.push('',`*Awning #${i+1}${a.lokasi?': '+a.lokasi:''}*`);
-    if(a.jenis)L.push(`• Rekaan: ${a.jenis}`);
-    if(a.bumbung)L.push(`• Bumbung: ${[a.bumbung,a.tebal,a.warna_bumbung].filter(Boolean).join(' / ')}`);
-    if(a.rangka)L.push(`• Rangka: ${[a.rangka,a.saiz_rangka,a.kemasan,a.warna_rangka].filter(Boolean).join(' / ')}`);
-    if(a.siling&&a.siling!=='Tiada siling')L.push(`• Siling: ${[a.siling,a.warna_siling].filter(Boolean).join(' / ')}`);
-    if(num(a.tiang))L.push(`• Tiang: ${a.tiang}${a.saiz_tiang?' ('+a.saiz_tiang+')':''}`);
+    const col=k=>[a[k],a[k+'_lain']].filter(Boolean).join(' – ');
+    if(a.jenis)L.push(`• Jenis: ${a.jenis}`);
+    if(a.bumbung)L.push(`• Roof: ${[a.bumbung,a.tebal].filter(Boolean).join(' ')}${col('warna_bumbung')?' | Color: '+col('warna_bumbung'):''}`);
+    if(a.rangka||col('warna_rangka'))L.push('• Frame: '+[[a.rangka,a.kemasan].filter(Boolean).join(', '),col('warna_rangka')&&'Color: '+col('warna_rangka')].filter(Boolean).join(' | '));
+    [['s_wall','Wall support'],['s_rafter','Rafter'],['s_beam','Beam'],['s_pillar','Pillar']].forEach(([k,l])=>{const v=steelStr(a,k);if(v)L.push(`• ${l}: ${v}`)});
+    if(valStr(a.main_support))L.push(`• Main support: ${(a.main_support||[]).map(m=>m+(m==='Pillar'&&num(a.tiang)?' ×'+a.tiang:m==='Cross support'&&num(a.bil_cross)?' ×'+a.bil_cross:m==='Tieback'&&num(a.bil_tieback)?' ×'+a.bil_tieback:'')).join(', ')}`);
+    if(a.siling&&a.siling!=='Tiada ceiling')L.push(`• Ceiling: ${a.siling}${col('warna_siling')?' | Color: '+col('warna_siling'):''}`);
+    if(a.gutter)L.push(`• Gutter: ${a.gutter}${a.gutter==='Ya'&&valStr(a.gutter_jenis)?' ('+valStr(a.gutter_jenis)+')':''}${a.gutter==='Ya'&&num(a.downpipe)?', downpipe ×'+a.downpipe:''}`);
+    if(a.kaca==='Ya'){L.push(`• Glass: ${[a.jenis_kaca,a.tebal_kaca,col('warna_kaca')].filter(Boolean).join(' / ')}`);glassStr(a).forEach(g=>L.push(`   - ${g}`));if(it.gl)L.push(`   = ${fx(it.gl)} kps glass`);}
     L.push(`• Ukuran: ${fx(a.panjang,3)} × ${fx(a.unjuran,3)} ${a.unit||'kaki'} = ${fx(it.sqft)} kps`);
     if(num(a.tinggi_dinding)||num(a.tinggi_depan))L.push(`• Tinggi: dinding ${fx(a.tinggi_dinding,3)} / depan ${fx(a.tinggi_depan,3)} ${a.unit||'kaki'}`);
     if(it.price)L.push(`• Harga: ${RM(it.price)}`);
@@ -703,10 +770,10 @@ async function importJSON(file){
 }
 async function exportCSV(){
   const all=(await DB.all()).sort((a,b)=>(a.data.tarikh||'').localeCompare(b.data.tarikh||''));
-  const H=['ID','Tarikh','Staf','Pelanggan','Telefon','Alamat','Jenis rumah','Lokasi awning','Jenis','Bumbung','Rangka','Siling','Jumlah kps','Anggaran (RM)','Status','Follow-up','Nota'];
+  const H=['ID','Tarikh','Staf','Pelanggan','Telefon','Alamat','Jenis rumah','Lokasi awning','Jenis','Bumbung','Rangka','Ceiling','Gutter','Glass','Jumlah kps','Anggaran (RM)','Status','Follow-up','Nota'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
   const rows=all.map(r=>{const d=r.data,c=calc(r),j=k=>r.awnings.map(a=>a[k]).filter(Boolean).join(' | ');
-    return [r.id,d.tarikh,d.staf,d.nama,d.telefon,d.alamat,d.jenis_rumah,j('lokasi'),j('jenis'),j('bumbung'),j('rangka'),j('siling'),c.sqft.toFixed(2),c.total.toFixed(2),d.status,d.tarikh_followup,d.nota_akhir].map(q).join(',')});
+    return [r.id,d.tarikh,d.staf,d.nama,d.telefon,d.alamat,d.jenis_rumah,j('lokasi'),j('jenis'),j('bumbung'),j('rangka'),j('siling'),j('gutter'),j('kaca'),c.sqft.toFixed(2),c.total.toFixed(2),d.status,d.tarikh_followup,d.nota_akhir].map(q).join(',')});
   download(`sitevisit-${today()}.csv`,'﻿'+[H.map(q).join(','),...rows].join('\r\n'),'text/csv');
 }
 
@@ -715,6 +782,8 @@ async function init(){
   await DB.open();
   $('#secTop').innerHTML=sectionsHTML(TOP);
   $('#secBottom').innerHTML=sectionsHTML(BOTTOM);
+  $('#dlSteelSz').innerHTML=STEEL_SZ.map(x=>`<option value="${esc(x)}">`).join('');
+  $('#dlSteelTb').innerHTML=STEEL_TB.map(x=>`<option value="${esc(x)}">`).join('');
   $('#fStatus').innerHTML='<option value="">Semua status</option>'+STATUS.map(s=>`<option>${esc(s)}</option>`).join('');
   sketchPad=new Pad($('#sketch'),$('#sketchBar'),{size:3,onchange:scheduleSave});
   signPad=new Pad($('#sign'),$('#signBar'),{size:3.5,colors:['#111','#1f5fbf'],text:false,onchange:scheduleSave});
@@ -732,6 +801,8 @@ async function init(){
     }
     if(t.matches('[data-rm]')){const i=+t.closest('.acard').dataset.i;if(cur.awnings.length<2)return alert('Sekurang-kurangnya satu awning.');if(confirm(`Padam Awning #${i+1}?`)){recalc();cur.awnings.splice(i,1);renderAwnings();scheduleSave();}}
     if(t.matches('[data-dup]')){recalc();const i=+t.closest('.acard').dataset.i;cur.awnings.splice(i+1,0,JSON.parse(JSON.stringify(cur.awnings[i])));renderAwnings();scheduleSave();}
+    if(t.matches('[data-addg]')){const gl=$('.glist',t.closest('.f'));gl.insertAdjacentHTML('beforeend',glassRowHTML({qty:'1'}));recalc();scheduleSave();gl.lastElementChild.querySelector('input').focus();}
+    if(t.matches('[data-rmg]')){const gl=t.closest('.glist');if(gl.children.length>1)t.closest('.grow').remove();else $$('input',t.closest('.grow')).forEach(i=>i.value=i.dataset.g==='qty'?'1':'');recalc();scheduleSave();}
     if(t.matches('[data-rmph]')){const i=+t.closest('.ph').dataset.i;if(confirm('Padam gambar ini?')){cur.photos.splice(i,1);renderPhotos();scheduleSave();}}
     if(t.matches('.ph img')){const d=$('#imgView');d.querySelector('img').src=t.src;d.showModal();}
   });
